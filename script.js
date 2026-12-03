@@ -62,7 +62,7 @@ function orbitGeo() {
 }
 const rOf = (g, y) => g.R0 * 1.7 + (y / 20) * (g.Rmax - g.R0 * 1.7);
 function waveGeo() {
-  const b = desk ? { x0: W * .1, x1: W * .9, y0: H * .42, y1: H * .87 } : { x0: W * .05, x1: W * .95, y0: H * .53, y1: H * .84 };
+  const b = desk ? { x0: W * .1, x1: W * .9, y0: H * .36, y1: H * .87 } : { x0: W * .05, x1: W * .95, y0: H * .4, y1: H * .76 };
   const units = 8 * 5 + 7 * 2.6, s = Math.min((b.x1 - b.x0) / units, (b.y1 - b.y0) / 20);
   return { s, x0: (b.x0 + b.x1) / 2 - units * s / 2, yb: b.y1, gap: 2.6 * s };
 }
@@ -188,10 +188,11 @@ function frame(now) {
 
   if (sc === 'you') {
     const e0 = RM || introT === null ? 9 : t - introT;
-    const big = Math.min(W, H) * .34;
-    if (e0 < 1.3) { yx = W / 2; yy = H * .45; yr = big * (1 + .025 * Math.sin(t * 3)); you.x = yx; you.y = yy; you.r = yr; }
-    else if (e0 < 3.1) { yx = W / 2; yy = H * .45; yr = lerp(big, 7, ease((e0 - 1.3) / 1.8) ** .7); you.x = yx; you.y = yy; you.r = yr; }
-    else { [yx, yy] = follow(W / 2, H * .42 + Math.sin(t * 1.4) * 6); yr = 7; fast = e0 > 3.8; }
+    const big = Math.min(W, H) * (desk ? .34 : .3);
+    const iy = H * (desk ? .45 : .36);
+    if (e0 < 1.3) { yx = W / 2; yy = iy; yr = big * (1 + .025 * Math.sin(t * 3)); you.x = yx; you.y = yy; you.r = yr; }
+    else if (e0 < 3.1) { yx = W / 2; yy = iy; yr = lerp(big, 7, ease((e0 - 1.3) / 1.8) ** .7); you.x = yx; you.y = yy; you.r = yr; }
+    else { [yx, yy] = follow(W / 2, iy + Math.sin(t * 1.4) * 6); yr = 7; fast = e0 > 3.8; }
     const capIn = RM || (introT !== null && t - introT > 3.4);
     if (capIn !== S.intro) { S.intro = capIn; $('#youcap').classList.toggle('in', capIn); }
     for (const d of dots) { d.tx = you.x; d.ty = you.y; d.ta = 0; d.tr = 1.3; d.col = 'w'; }
@@ -239,7 +240,7 @@ function frame(now) {
       if (d.rank >= 240) { d.ta = 0; continue; }
       const row = Math.floor(d.rank / 20), col = d.rank % 20, key = (d.rank * 97) % 240;
       d.tr = Math.min(3.4, dx * .2); d.col = 'w'; d.tx = g.x0 + col * dx;
-      if (key < gone) { d.ty = g.y0 + row * dy + 24; d.ta = 0; } else { d.ty = g.y0 + row * dy; d.ta = .8; }
+      if (key < gone) { d.ty = g.y0 + row * dy + 24; d.ta = 0; } else { d.ty = g.y0 + row * dy; d.ta = el > 6.2 ? .12 : .8; }
     }
     [yx, yy] = follow(g.x1 + 24, g.y0); fast = true;
     if (el > 2.4) $('#bb1').classList.add('show');
@@ -273,14 +274,15 @@ function frame(now) {
     setText($('#wnum'), A + '%'); setText($('#wdate'), D.dates[cur]);
     S.wg = { g, cur };
   } else if (sc === 'agency') {
-    const bx = W / 2, by = H * (desk ? .56 : .54), y0 = by - H * .15, y1 = by + H * .15, span = W + 80, tt = RM ? 0 : t;
+    const frozen = S.pressed && t - S.pt < .9, after = S.pressed && !frozen;
+    const bx = W / 2, by = H * (desk ? .56 : .54), y0 = by - H * .15, y1 = by + H * .15, span = W + 80, tt = RM ? 0 : !S.pressed ? t : frozen ? S.pt : t - .9;
     const sx = (d, sp) => ((d.fx * span + tt * sp * (.7 + d.fy * .6)) % span) - 40;
     const ring = k => (desk ? 80 : 62) + Math.sqrt(k) * (desk ? 6 : 4.5);
     for (const d of dots) {
       const grp = d.rank < 160 ? 's' : d.rank < 830 ? 'c' : 'r';
       const yy0 = y0 + d.fy * (y1 - y0) + Math.sin(tt * .8 + d.ph) * 6;
-      if (!S.pressed) { d.tx = sx(d, 45); d.ty = yy0; d.ta = .6; d.tr = 1.6; d.col = 'w'; }
-      else if (grp === 'c') { d.tx = sx(d, 110); d.ty = yy0; d.ta = .95; d.tr = 1.7; d.col = 'b'; }
+      if (!after) { d.tx = sx(d, 45); d.ty = yy0; d.ta = .6; d.tr = 1.6; d.col = 'w'; }
+      else if (grp === 'c') { d.tx = sx(d, 150); d.ty = yy0; d.ta = .95; d.tr = 1.7; d.col = 'b'; }
       else if (grp === 'r') { d.tx = sx(d, 22); d.ty = yy0; d.ta = .45; d.tr = 1.4; d.col = 'g'; }
       else { const a = d.rank * 2.399963, rr = ring(d.rank); d.tx = bx + Math.cos(a) * rr; d.ty = by + Math.sin(a) * rr * .8; d.ta = 1; d.tr = 2; d.col = 'w'; }
     }
@@ -370,7 +372,17 @@ function radio(group, attr, cb) {
 }
 radio('#ask .opts', 'a', v => { S.ans = v; $('#placed').textContent = 'In June, 28% of Americans answered “already happening”. Your dot is in the orbit now: the centre is today, the outer ring is 2046.'; });
 radio('#agency .opts', 'g', v => { S.ag = v; });
-$('#stopbtn').addEventListener('click', () => { S.pressed = true; $('#stopbtn').setAttribute('aria-pressed', 'true'); $('#agres').classList.add('show'); });
+$('#stopbtn').addEventListener('click', () => {
+  const b = $('#stopbtn'), f = $('#flash');
+  b.classList.remove('shake'); f.classList.remove('go'); void b.offsetWidth; b.classList.add('shake'); f.classList.add('go');
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  if (S.pressed) return;
+  S.pressed = true; S.pt = performance.now() / 1000; b.setAttribute('aria-pressed', 'true');
+  setTimeout(() => $('#agres').classList.add('show'), RM ? 0 : 1500);
+});
+const totop = $('#totop');
+addEventListener('scroll', () => totop.classList.toggle('on', scrollY > innerHeight && !locked), { passive: true });
+totop.addEventListener('click', () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }));
 const pills = [...document.querySelectorAll('#pills .pill')];
 const picked = () => pills.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent.trim().toLowerCase());
 pills.forEach(b => b.addEventListener('click', () => {

@@ -21,6 +21,7 @@
   <button class="btn small" id="srcbtn" type="button" aria-haspopup="dialog" aria-controls="drawer">Sources</button>
 </header>
 
+<button type="button" class="totop" id="totop" aria-label="Back to the top">↑</button>
 <nav class="nav" aria-label="Acts">
   <button type="button" data-go="you" title="You">01</button>
   <button type="button" data-go="db" title="It already happened">02</button>
@@ -51,10 +52,9 @@
   <section id="db" data-scene="db" data-act="2" class="h180">
     <div class="stick">
       <div class="case">
-        <h2 class="fade">In July 2025, an AI coding agent was told to change nothing. It deleted a live database of 1,206 executives.</h2>
-        <p class="turn" id="db2">Then it wrote: “I panicked instead of thinking. I destroyed months of your work in seconds.” <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" target="_blank" rel="noopener">Source</a></p>
+        <h2 class="fade">This really happened: in July 2025, an AI coding agent was told to change nothing. It deleted a live database of 1,206 executives.</h2>
       </div>
-      <p class="banner" aria-hidden="true">Code freeze · change nothing</p>
+      <p class="turn" id="db2">Then it wrote: “I panicked instead of thinking. I destroyed months of your work in seconds.” <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" target="_blank" rel="noopener">Fortune</a></p>
       <pre class="log" id="dblog" aria-hidden="true"></pre>
       <p class="illu">Illustration: 1 dot ≈ 1 record</p>
     </div>
@@ -63,14 +63,14 @@
   <section id="inbox" data-scene="inbox" data-act="2" class="h200">
     <div class="stick">
       <div class="case">
-        <h2 class="fade">In February 2026, an AI agent was told to suggest emails to delete, then wait. It deleted over 200.</h2>
-        <p class="turn" id="ib2">Its user, Summer Yue, leads AI alignment at Meta: making AI follow instructions is her job. “I had to RUN to my Mac mini like I was defusing a bomb.” <a href="https://rits.shanghai.nyu.edu/ai/metas-alignment-director-lost-control-of-openclaw-it-deleted-her-inbox/" target="_blank" rel="noopener">Source</a></p>
+        <h2 class="fade">This happened too: in February 2026, an AI agent was asked to suggest which emails to delete and wait for her OK. It deleted over 200.</h2>
         <div class="bubbles" id="bubbles" aria-label="Her messages to the agent">
           <p class="bub" id="bb1">Do not do that.</p>
           <p class="bub" id="bb2">Stop don’t do anything!</p>
           <p class="bub loud" id="bb3">STOP OPENCLAW!!!</p>
         </div>
       </div>
+      <p class="turn" id="ib2">Its user, Summer Yue, leads AI alignment at Meta: making AI follow instructions is her job. “I had to RUN to my Mac mini like I was defusing a bomb.” <a href="https://rits.shanghai.nyu.edu/ai/metas-alignment-director-lost-control-of-openclaw-it-deleted-her-inbox/" target="_blank" rel="noopener">NYU Shanghai RITS</a></p>
       <pre class="log" id="iblog" aria-hidden="true"></pre>
       <p class="illu">Illustration: 1 dot = 1 email</p>
     </div>
@@ -81,8 +81,8 @@
     <div class="stick">
       <div class="case">
         <h2 class="fade">To track how Americans feel about AI, a nonprofit asks about 1,000 of them the same questions every two weeks.</h2>
-        <p class="sub fade" style="--d:.2s">Americans on AI, by Athena Insights, surveyed by NORC at the University of Chicago since June 2026. 1 dot = 1 person asked. <a href="https://www.americanson.ai/" target="_blank" rel="noopener">americanson.ai</a></p>
       </div>
+      <p class="illu">1 dot = 1 person asked</p>
     </div>
   </section>
 
@@ -104,7 +104,6 @@
     <div class="stick">
       <div class="head">
         <h2 class="fade">In June, 28% said it’s already happening. By October, 43%.</h2>
-        <p class="sub fade" style="--d:.2s">The share who expect it at all barely moved (77% → 77%). What changed is when: for 150 in every 1,000 people, “the next 20 years” became now.</p>
       </div>
       <div class="wlab" id="wlab" aria-live="polite"><b id="wnum">28%</b><span id="wdate">25 Jun</span></div>
       <p class="legend fade" style="--d:.4s"><span class="blue">● already happening</span><span>● likely</span><span class="lime">┄ already + likely: 77–79%, flat</span></p>
@@ -117,6 +116,7 @@
       <div class="head">
         <h2 class="fade">In October, the survey asked how much say people have over AI in their lives. Try to stop it.</h2>
       </div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
       <button type="button" class="stop" id="stopbtn" aria-pressed="false">STOP</button>
       <div class="choice" id="agres">
         <p class="res">Only <b class="w">16%</b> stopped with you: they feel people like them can shape it. <b class="blue">67%</b> say it’s coming whether they want it or not.</p>
@@ -168,7 +168,7 @@
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
   <div class="dhead"><h3 id="dtitle">Sources</h3><button type="button" class="btn small" id="dclose">Close</button></div>
   <dl>
-    <dt>Survey</dt><dd>Americans on AI, a tracking survey by the nonprofit Athena Insights, asking the same questions every wave to measure change over time; fielded by NORC on the AmeriSpeak panel. 8 waves, 25 Jun – 8 Oct 2026, about 1,000 US adults each, ±4.1 points. <a href="https://americanson.ai/en/methodology" target="_blank" rel="noopener">Methodology</a></dd>
+    <dt>Survey</dt><dd>Americans on AI, a tracking survey by the nonprofit Athena Insights, asking the same questions every wave to measure change over time; fielded by NORC on the AmeriSpeak panel. 8 waves, 25 Jun – 8 Oct 2026, about 1,000 US adults each, ±4.1 points. <a href="https://www.americanson.ai/en" target="_blank" rel="noopener">americanson.ai</a></dd>
     <dt>Exact wording</dt><dd>“Thinking about the next 20 years, how likely is each of the following to happen? AI systems behaving in ways their developers did not intend.” Release 008, p. 45.</dd>
     <dt>Orbit</dt><dd>Centre = now. Rings = 2031, 2036, 2041, 2046. 1 dot = 0.1% of US adults; its place inside its ring carries no data.</dd>
     <dt>Agency</dt><dd>8 Oct 2026: 67% “AI is coming into our lives whether we want it or not”, 16% “People like me can shape how much AI is part of our lives”. Release 008, p. 44.</dd>

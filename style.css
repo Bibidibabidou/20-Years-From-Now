@@ -81,13 +81,13 @@ p{margin:0}
 /* act 2: two sizes only */
 .case{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:min(46rem,calc(100% - 2*var(--gut)));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .case h2{font-size:clamp(24px,2.7vw,38px)}
-.turn{font-size:17px;color:var(--you);max-width:40rem;opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s}
+.turn{position:absolute;left:var(--gut);right:var(--gut);top:58vh;margin:0 auto;max-width:44rem;text-align:center;font-size:clamp(22px,2.5vw,34px);font-weight:300;line-height:1.25;letter-spacing:-.01em;color:var(--you);text-shadow:0 0 18px var(--void),0 0 6px var(--void);opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
+.turn a{font-size:15px;color:var(--soft);white-space:nowrap}
 .show{opacity:1!important;transform:none!important}
 .bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
 .bub{font-size:17px;background:#1a1e27;border:1px solid var(--line);padding:9px 16px;border-radius:16px 16px 4px 16px;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .3s,transform .3s}
 .bub.loud{background:var(--you);color:var(--you-ink);font-weight:600;border-color:var(--you)}
 .illu{position:absolute;right:var(--gut);bottom:4vh;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.banner{position:absolute;left:8vw;top:calc(52vh - 42px);font:12px var(--mono);letter-spacing:.12em;color:var(--you);border:1px dashed var(--you);padding:5px 10px;text-transform:uppercase}
 
 /* act 3 */
 .q{position:absolute;left:var(--gut);right:var(--gut);top:57vh;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -136,7 +136,6 @@ p{margin:0}
   .case{top:70px}
   .case h2{font-size:23px}
   .turn,.bub{font-size:15px}
-  .banner{left:6vw;top:calc(58vh - 38px)}
   .q{top:37vh}
   .illu{bottom:1.5vh}
   #year{left:8vw;width:84vw}
@@ -179,4 +178,21 @@ section.on .fade{opacity:1;transform:none}
   .stop{width:96px;height:96px;font-size:19px;top:54vh}
   .endcap{top:11vh;gap:16px}
   .pill{font-size:13px;padding:.6em 1.1em;min-height:40px}
+}
+
+/* v5: STOP feedback, back to top */
+.flash{position:absolute;inset:0;background:var(--you);opacity:0;pointer-events:none}
+.flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+.stop.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% - 9px),-50%)}40%{transform:translate(calc(-50% + 8px),-50%)}60%{transform:translate(calc(-50% - 6px),-50%)}80%{transform:translate(calc(-50% + 4px),-50%)}}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(11,13,18,.85);color:var(--ink);font:18px var(--sans);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+.totop.on{opacity:1;pointer-events:auto}
+body[data-scene=ask] .totop,body[data-scene=agency] .totop,body[data-scene=future] .totop,body[data-scene=end] .totop{opacity:0;pointer-events:none}
+.totop:hover{border-color:var(--you);color:var(--you)}
+@media (min-width:1000px){.totop{display:none}}
+@media (max-width:700px){
+  .turn{font-size:20px;top:57vh}
+  #ib2{top:63vh}
+  .turn a{font-size:13px}
 }
