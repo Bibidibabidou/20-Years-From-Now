@@ -207,3 +207,12 @@ body[data-scene=ask] .totop,body[data-scene=agency] .totop,body[data-scene=futur
 .cardbox{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:100%}
 #card{width:min(400px,86vw,calc((100svh - 190px) * .8));height:auto;aspect-ratio:4/5;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .cardbox .opts{gap:10px}
+
+/* v7: phone notice */
+.mobnote{position:fixed;inset:0;z-index:20;background:rgba(3,4,8,.92);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.mobnote[hidden]{display:none}
+.mobbox{max-width:22rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.mobbox h3{font-size:30px;font-weight:300}
+.mobbox p{font-size:16px;color:var(--soft)}
+.mobbox .moblink{font:13px var(--mono);color:var(--ink);border:1px dashed var(--line);padding:8px 12px;overflow-wrap:anywhere;user-select:all}
+#mobfb{color:var(--you);min-height:1.4em}

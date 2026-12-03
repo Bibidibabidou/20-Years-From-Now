@@ -177,7 +177,7 @@ function drawDot(d) {
 let introT = null, replay = false;
 function frame(now) {
   const t = now / 1000;
-  if (introT === null && document.visibilityState === 'visible') introT = t;
+  if (introT === null && document.visibilityState === 'visible' && $('#mobnote').hidden) introT = t;
   let act = secs[0];
   for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= H * .5 && r.bottom > H * .5) { act = s; const span = r.height - H; S.p = span > 0 ? clamp(-r.top / span, 0, 1) : 0; break; } }
   if (act.dataset.scene !== S.scene) enter(act, t);
@@ -491,6 +491,20 @@ $('#dclose').addEventListener('click', close); scrim.addEventListener('click', c
 addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) close(); });
 
 
+/* ---------- phone notice ---------- */
+{
+  const note = $('#mobnote');
+  const phone = matchMedia('(max-width: 820px) and (pointer: coarse)').matches;
+  let seen = false; try { seen = sessionStorage.getItem('mobnote') === '1'; } catch (e) {}
+  const url = /^https?:/.test(location.href) ? location.href.split('#')[0] : 'https://bibidibabidou.github.io/20-Years-From-Now/';
+  $('#moblink').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (phone && !seen) { note.hidden = false; $('#mobgo').focus(); }
+  $('#mobgo').addEventListener('click', () => { note.hidden = true; try { sessionStorage.setItem('mobnote', '1'); } catch (e) {} });
+  $('#mobcopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); $('#mobfb').textContent = 'Link copied. Send it to yourself and open it on your computer.'; }
+    catch (e) { $('#mobfb').textContent = 'Press and hold the link above to copy it.'; }
+  });
+}
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('resize', resize); resize();
 requestAnimationFrame(frame);
