@@ -35,7 +35,8 @@ a:hover{color:var(--you)}
 body:not([data-scene=you]):not([data-scene=control]):not([data-scene=ask]):not([data-scene=end]) .glow{opacity:0}
 #cv{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
 .bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--you);z-index:6}
-.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--gut);background:linear-gradient(var(--void),rgba(5,6,8,0))}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--gut) 44px;background:linear-gradient(to bottom,rgba(4,6,16,.97) 0%,rgba(5,8,20,.82) 40%,rgba(5,8,20,0) 100%);pointer-events:none}
+.top>*{pointer-events:auto}
 .brand{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .brand b{color:var(--you);font-weight:400}
 .act{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,3 +197,13 @@ body[data-scene=ask] .totop,body[data-scene=agency] .totop,body[data-scene=futur
   #ib2{top:63vh}
   .turn a{font-size:13px}
 }
+
+/* v6: about, card */
+.about{font-size:16px;line-height:1.55;color:var(--ink);margin:4px 0 6px}
+.dsub{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue-hi);margin:28px 0 0;font-weight:400}
+.endcap .lead{margin-top:-6px}
+.cardwrap{position:fixed;inset:0;z-index:12;background:rgba(3,4,8,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.cardwrap[hidden]{display:none}
+.cardbox{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:100%}
+#card{width:min(400px,86vw,calc((100svh - 190px) * .8));height:auto;aspect-ratio:4/5;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.cardbox .opts{gap:10px}

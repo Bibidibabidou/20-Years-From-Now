@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-scene="you">
@@ -18,7 +21,7 @@
 <header class="top">
   <a class="brand" href="#you"><b>●</b> 20 Years From Now</a>
   <span class="act" id="act" aria-live="polite">Act 01 · You</span>
-  <button class="btn small" id="srcbtn" type="button" aria-haspopup="dialog" aria-controls="drawer">Sources</button>
+  <button class="btn small" id="srcbtn" type="button" aria-haspopup="dialog" aria-controls="drawer">About</button>
 </header>
 
 <button type="button" class="totop" id="totop" aria-label="Back to the top">↑</button>
@@ -144,7 +147,8 @@
     <div class="stick">
       <div class="endcap">
         <h2 class="huge fade">The future arrived early. <span class="lime">What do you still want a say in?</span></h2>
-        <div class="pills fade" style="--d:.3s" id="pills" aria-label="Pick what you want a say in">
+        <p class="lead fade" style="--d:.2s">Pick the parts of your life AI should stay out of.</p>
+        <div class="pills fade" style="--d:.3s" id="pills" aria-label="Parts of your life AI should stay out of">
           <button type="button" class="pill" aria-pressed="false">My work</button>
           <button type="button" class="pill" aria-pressed="false">My data</button>
           <button type="button" class="pill" aria-pressed="false">Health</button>
@@ -153,12 +157,9 @@
           <button type="button" class="pill" aria-pressed="false">Relationships</button>
         </div>
         <div class="opts row fade" style="--d:.45s">
-          <a class="btn small" href="#you" id="again">Start again</a>
-          <button type="button" class="btn small" id="srcbtn2" aria-haspopup="dialog" aria-controls="drawer">Sources</button>
-          <button type="button" class="btn small share" id="share" hidden>Share</button>
+          <button type="button" class="btn small" id="srcbtn2" aria-haspopup="dialog" aria-controls="drawer">About</button>
+          <button type="button" class="btn small share" id="share" hidden>Get my card</button>
         </div>
-        <p class="tiny" id="sharefb" aria-live="polite"></p>
-        <p class="tiny">Anissah &amp; Basit · HSLU Data Storytelling 2026 · Prototype v2</p>
       </div>
     </div>
   </section>
@@ -166,7 +167,13 @@
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
-  <div class="dhead"><h3 id="dtitle">Sources</h3><button type="button" class="btn small" id="dclose">Close</button></div>
+  <div class="dhead"><h3 id="dtitle">About</h3><button type="button" class="btn small" id="dclose">Close</button></div>
+  <p class="about">20 Years From Now is an interactive data story about AI that does things nobody asked it to, and about who still has a say. You follow one dot, yourself, through two real incidents and eight waves of a US survey, from the first moment you lose control to the parts of your life you want to keep.</p>
+  <dl>
+    <dt>Made by</dt><dd>Anissah: design and code<br>Basit: data and content</dd>
+    <dt>Course</dt><dd>HSLU Data Storytelling, autumn 2026. Client: Interactive Things. Prototype, December 2026.</dd>
+  </dl>
+  <h4 class="dsub">Sources</h4>
   <dl>
     <dt>Survey</dt><dd>Americans on AI, a tracking survey by the nonprofit Athena Insights, asking the same questions every wave to measure change over time; fielded by NORC on the AmeriSpeak panel. 8 waves, 25 Jun – 8 Oct 2026, about 1,000 US adults each, ±4.1 points. <a href="https://www.americanson.ai/en" target="_blank" rel="noopener">americanson.ai</a></dd>
     <dt>Exact wording</dt><dd>“Thinking about the next 20 years, how likely is each of the following to happen? AI systems behaving in ways their developers did not intend.” Release 008, p. 45.</dd>
@@ -174,9 +181,24 @@
     <dt>Agency</dt><dd>8 Oct 2026: 67% “AI is coming into our lives whether we want it or not”, 16% “People like me can shape how much AI is part of our lives”. Release 008, p. 44.</dd>
     <dt>Database case</dt><dd>Replit coding agent, SaaStr founder Jason Lemkin’s project, July 2025: records of 1,206 executives and 1,196+ companies deleted during a code freeze. <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" target="_blank" rel="noopener">Fortune</a></dd>
     <dt>Inbox case</dt><dd>OpenClaw agent and Summer Yue’s inbox, 23 Feb 2026: over 200 emails deleted. Messages as she posted them. <a href="https://rits.shanghai.nyu.edu/ai/metas-alignment-director-lost-control-of-openclaw-it-deleted-her-inbox/" target="_blank" rel="noopener">NYU Shanghai RITS</a></dd>
-    <dt>Your answers</dt><dd>Stay in your browser. The other cursors in Act 5 replay sample answers from earlier visitors; they are not live.</dd>
+    <dt>Your answers</dt><dd>Stay in your browser and are used only for your card. The other cursors in Act 5 replay sample answers from earlier visitors; they are not live.</dd>
   </dl>
 </aside>
+
+<div class="cardwrap" id="cardwrap" role="dialog" aria-modal="true" aria-labelledby="cardtitle" hidden>
+  <div class="cardbox">
+    <h3 class="sr" id="cardtitle">Your card</h3>
+    <canvas id="card" width="1080" height="1350" role="img" aria-label="Your personal result card"></canvas>
+    <p class="sr" id="cardalt"></p>
+    <div class="opts row">
+      <button type="button" class="btn small share" id="cshare">Share</button>
+      <button type="button" class="btn small" id="csave">Save image</button>
+      <button type="button" class="btn small" id="ccopy">Copy text</button>
+      <button type="button" class="btn small" id="cclose">Close</button>
+    </div>
+    <p class="tiny" id="sharefb" aria-live="polite"></p>
+  </div>
+</div>
 
 <script src="script.js" defer></script>
 </body>

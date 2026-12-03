@@ -294,8 +294,8 @@ function frame(now) {
     for (const d of dots) { const f = field(d, t); d.tx = f[0]; d.ty = f[1]; d.ta = .08; d.tr = 1.2; d.col = 'w'; }
     const tl = timeline(); yx = yearX(tl, S.year); yy = tl.y;
   } else if (sc === 'end') {
-    const g = orbitGeo(); g.cy = H * .9; orbit = g; ow = 7; orbitTargets(g, 7, t); for (const d of dots) d.ta *= .35;
-    [yx, yy] = follow(g.cx + rOf(g, ANSY[S.ans || 'a']), g.cy); fast = true;
+    for (const d of dots) { d.tx = you.x; d.ty = you.y; d.ta = 0; }
+    [yx, yy] = follow(W / 2, H * .42); fast = true;
   }
 
   /* ---------- move ---------- */
@@ -353,9 +353,16 @@ function frame(now) {
     ctx.strokeStyle = 'rgba(217,244,95,.35)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(you.x, you.y, you.r * 2.2 + (RM ? 0 : Math.sin(t * 2.6) * 2), 0, TAU); ctx.stroke();
   }
+  if (you.r < 14) { ctx.fillStyle = '#050608'; ctx.beginPath(); ctx.arc(you.x, you.y, you.r + 3.5, 0, TAU); ctx.fill(); }
   ctx.fillStyle = '#d9f45f'; ctx.beginPath(); ctx.arc(you.x, you.y, you.r, 0, TAU); ctx.fill();
   const labelled = (sc === 'ask' && S.ans) || sc === 'waves' || (sc === 'agency' && S.ag) || sc === 'future';
-  if (labelled) { ctx.font = '12px ' + MONO; ctx.fillStyle = '#d9f45f'; ctx.textAlign = sc === 'waves' ? 'right' : 'left'; ctx.fillText(sc === 'future' ? 'YOU · ' + S.year : 'YOU', you.x + (sc === 'waves' ? -12 : 12), you.y - 10); ctx.textAlign = 'left'; }
+  if (labelled) {
+    ctx.font = '500 12px ' + MONO; const txt = sc === 'future' ? 'YOU · ' + S.year : 'YOU', tw = ctx.measureText(txt).width + 14;
+    const lx = sc === 'waves' ? you.x - 14 - tw : you.x + 14, ly = you.y - 30;
+    ctx.fillStyle = '#d9f45f'; ctx.beginPath(); ctx.roundRect(lx, ly, tw, 20, 4); ctx.fill();
+    ctx.strokeStyle = '#d9f45f'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sc === 'waves' ? lx + tw : lx, ly + 20); ctx.lineTo(you.x, you.y); ctx.stroke();
+    ctx.fillStyle = '#0a0c06'; ctx.fillText(txt, lx + 7, ly + 14);
+  }
   if (ghost && !RM) {
     if (el > 3 && (el % 2.3) < .5) { const q = (el % 2.3) / .5; ctx.strokeStyle = `rgba(232,235,241,${1 - q})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ghost[0], ghost[1], 6 + q * 22, 0, TAU); ctx.stroke(); }
     cursor(ghost[0], ghost[1], '#e8ebf1', null, 1);
@@ -389,18 +396,90 @@ pills.forEach(b => b.addEventListener('click', () => {
   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
   $('#share').hidden = picked().length === 0; $('#sharefb').textContent = '';
 }));
-$('#share').addEventListener('click', async () => {
-  const list = picked(), say = list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0];
-  const url = /^https?:/.test(location.href) ? location.href.split('#')[0] : '';
-  const text = `The future arrived early. For 43% of Americans, AI doing things nobody intended is already happening. I still want a say in ${say}. What about you?`;
-  const fb = $('#sharefb');
-  try { if (navigator.share) { await navigator.share({ title: '20 Years From Now', text, url: url || undefined }); fb.textContent = 'Shared'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url ? text + ' ' + url : text); fb.textContent = 'Copied. Paste it wherever you want to share it.'; }
-  catch (e) { fb.textContent = text; }
-});
+$('#share').addEventListener('click', openCard);
 const year = $('#year');
 year.addEventListener('input', () => { S.year = +year.value; $('#youyear').textContent = S.year === 2026 ? 'now' : S.year; year.setAttribute('aria-valuetext', S.year); });
 function placeYear() { const tl = timeline(); year.style.left = (tl.x0 - 12) + 'px'; year.style.width = (tl.x1 - tl.x0 + 24) + 'px'; year.style.top = tl.y + 'px'; }
+
+/* ---------- personal card ---------- */
+const TYPES = {
+  witness: { name: 'The Witness', line: 'You don’t need to wait 20 years. You’ve already seen it happen.', stat: 'Like 43% of Americans, you think AI is already doing things nobody intended.', pos: 'centre' },
+  steerer: { name: 'The Steerer', line: 'You still reach for the stop button, and you mean it.', stat: 'You stand with the 16% of Americans who feel they can shape how AI enters their lives.', pos: 'stop' },
+  skeptic: { name: 'The Skeptic', line: 'You keep the future at a distance. For now, it stays out there.', stat: 'Only 23% of Americans still say it’s unlikely or aren’t sure.', pos: 'outer' }
+};
+function personality() {
+  const n = picked().length;
+  const sc = {
+    witness: (S.ans === 'a' ? 2 : 0) + (S.ag === 'go' ? 1 : 0) + (S.year <= 2028 ? 1 : 0),
+    steerer: (S.ag === 'stop' ? 2 : 0) + (n >= 3 ? 1 : 0) + (S.ans === 'l' ? 1 : 0),
+    skeptic: (S.ans === 'u' ? 2 : 0) + (S.year >= 2034 ? 1 : 0) + (n <= 1 ? 1 : 0)
+  };
+  return Object.keys(sc).sort((a, b) => sc[b] - sc[a] || ['steerer', 'witness', 'skeptic'].indexOf(a) - ['steerer', 'witness', 'skeptic'].indexOf(b))[0];
+}
+const ANSTXT = { a: 'already happening', l: 'likely, within 20 years', u: 'unlikely or not sure' };
+const listTxt = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : (l[0] || '');
+function wrapText(c, text, x, y, maxW, lh) {
+  const words = text.split(' '); let line = '';
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (c.measureText(test).width > maxW && line) { c.fillText(line, x, y); line = w; y += lh; } else line = test; }
+  c.fillText(line, x, y); return y + lh;
+}
+function drawCard() {
+  const k = personality(), T = TYPES[k], cv2 = $('#card'), c = cv2.getContext('2d'), CW = 1080, CH = 1350;
+  c.fillStyle = '#050608'; c.fillRect(0, 0, CW, CH);
+  c.fillStyle = 'rgba(232,235,241,.07)'; for (let x = 15; x < CW; x += 30) for (let y = 15; y < CH; y += 30) c.fillRect(x, y, 2, 2);
+  const g = c.createLinearGradient(0, CH, 0, CH * .45); g.addColorStop(0, 'rgba(74,99,255,.4)'); g.addColorStop(1, 'rgba(74,99,255,0)'); c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+  c.font = '26px "Geist Mono", monospace'; c.fillStyle = '#8c93a1'; c.fillText('20 YEARS FROM NOW · MY CARD', 80, 110);
+  const ox = 540, oy = 400;
+  [380, 270, 160].forEach(r => { c.strokeStyle = 'rgba(232,235,241,.16)'; c.lineWidth = 2; c.beginPath(); c.ellipse(ox, oy, r, r * .42, 0, 0, TAU); c.stroke(); });
+  const sg = c.createRadialGradient(ox - 10, oy - 12, 4, ox, oy, 34); sg.addColorStop(0, '#eef0f5'); sg.addColorStop(1, '#3a3f4c');
+  c.fillStyle = sg; c.beginPath(); c.arc(ox, oy, 34, 0, TAU); c.fill();
+  let dx = ox + 74, dy = oy - 20;
+  if (T.pos === 'outer') { dx = ox + 380; dy = oy; }
+  if (T.pos === 'stop') { dx = ox; dy = oy + 160 * .42 + 64; c.strokeStyle = '#d9f45f'; c.lineWidth = 4; c.beginPath(); c.arc(dx, dy, 44, 0, TAU); c.stroke(); }
+  c.fillStyle = 'rgba(217,244,95,.25)'; c.beginPath(); c.arc(dx, dy, 30, 0, TAU); c.fill();
+  c.fillStyle = '#d9f45f'; c.beginPath(); c.arc(dx, dy, 16, 0, TAU); c.fill();
+  c.fillStyle = '#e8ebf1'; c.font = '200 116px Geist, Arial, sans-serif'; c.fillText(T.name, 76, 760);
+  c.font = '300 40px Geist, Arial, sans-serif'; c.fillStyle = '#bfc4cb'; let y = wrapText(c, T.line, 80, 840, 920, 52);
+  c.fillStyle = '#d9f45f'; c.font = '300 34px Geist, Arial, sans-serif'; y = wrapText(c, T.stat, 80, y + 20, 920, 46);
+  const rows = [
+    ['AI out of control', S.ans ? ANSTXT[S.ans] : 'not answered'],
+    ['Reaches my life', S.year === 2026 ? 'now' : String(S.year)],
+    ['Stop button', S.ag === 'stop' ? 'I can shape it' : S.ag === 'go' ? 'it’s coming anyway' : 'not pressed'],
+    ['AI stays out of', listTxt(picked())]
+  ];
+  y = Math.max(y + 40, 1020);
+  c.font = '24px "Geist Mono", monospace';
+  rows.forEach(([a, b]) => { c.fillStyle = '#8c93a1'; c.fillText(a.toUpperCase(), 80, y); c.fillStyle = '#e8ebf1'; c.font = '300 30px Geist, Arial, sans-serif'; wrapText(c, b, 420, y, 580, 36); c.font = '24px "Geist Mono", monospace'; y += 50; });
+  c.fillStyle = '#8c93a1'; c.font = '22px "Geist Mono", monospace'; c.fillText('BIBIDIBABIDOU.GITHUB.IO/20-YEARS-FROM-NOW', 80, CH - 44);
+  const text = `I’m ${T.name}. ${T.line} AI should stay out of my ${listTxt(picked())}. Which one are you?`;
+  $('#cardalt').textContent = text; return { text, name: T.name };
+}
+let cardInfo = null, cardBack = null;
+function openCard() { cardBack = document.activeElement; cardInfo = drawCard(); $('#sharefb').textContent = ''; $('#cardwrap').hidden = false; $('#cshare').focus(); }
+function closeCard() { $('#cardwrap').hidden = true; if (cardBack) cardBack.focus(); }
+const siteUrl = () => /^https?:/.test(location.href) ? location.href.split('#')[0] : '';
+const cardBlob = () => new Promise(r => $('#card').toBlob(r, 'image/png'));
+$('#cclose').addEventListener('click', closeCard);
+$('#cardwrap').addEventListener('click', e => { if (e.target.id === 'cardwrap') closeCard(); });
+$('#csave').addEventListener('click', () => {
+  try { const a = document.createElement('a'); a.download = '20-years-from-now-card.png'; a.href = $('#card').toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('#sharefb').textContent = 'Saved to your downloads.'; }
+  catch (e) { $('#sharefb').textContent = 'Saving isn’t allowed here. Take a screenshot instead.'; }
+});
+$('#ccopy').addEventListener('click', async () => {
+  const t = cardInfo.text + (siteUrl() ? ' ' + siteUrl() : '');
+  try { await navigator.clipboard.writeText(t); $('#sharefb').textContent = 'Copied.'; } catch (e) { $('#sharefb').textContent = t; }
+});
+$('#cshare').addEventListener('click', async () => {
+  const fb = $('#sharefb'), url = siteUrl();
+  try {
+    const blob = await cardBlob(), file = blob && new File([blob], '20-years-from-now-card.png', { type: 'image/png' });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: cardInfo.text, url: url || undefined }); fb.textContent = 'Shared.'; return; }
+    if (navigator.share) { await navigator.share({ title: '20 Years From Now', text: cardInfo.text, url: url || undefined }); fb.textContent = 'Shared.'; return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(cardInfo.text + (url ? ' ' + url : '')); fb.textContent = 'Sharing isn’t available here, so the text is copied. Save the image to post it.'; }
+  catch (e) { fb.textContent = 'Sharing isn’t available here. Save the image or take a screenshot.'; }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cardwrap').hidden) closeCard(); });
 
 /* ---------- nav + sources ---------- */
 navBtns.forEach(b => b.addEventListener('click', () => { if (!locked) document.getElementById(b.dataset.go).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }));
@@ -410,7 +489,7 @@ const close = () => { drawer.classList.remove('open'); scrim.classList.remove('o
 $('#srcbtn').addEventListener('click', open); $('#srcbtn2').addEventListener('click', open);
 $('#dclose').addEventListener('click', close); scrim.addEventListener('click', close);
 addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) close(); });
-$('#again').addEventListener('click', e => { e.preventDefault(); replay = true; scrollTo({ top: 0, behavior: 'auto' }); });
+
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('resize', resize); resize();
